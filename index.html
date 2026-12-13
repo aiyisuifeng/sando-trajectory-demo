@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SANDO 航迹规划交互教程</title>
+<style>
+:root{color-scheme:light;--ink:#142c29;--muted:#48635e;--paper:#f4f5ef;--white:#fff;--rule:#cbd8d0;--green:#146649;--mint:#dbeee2;--blue:#304bb0;--orange:#a84722}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+a{color:var(--green);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+header.site{border-bottom:1px solid var(--rule)}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+.site .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0}.site a{text-decoration:none}.site strong{letter-spacing:.04em}
+h2{margin:0 0 .45em;font-size:clamp(1.4rem,3vw,2rem);line-height:1.24}h3{margin:0;font-size:1.10rem}p{margin:.6em 0}.copy{max-width:53rem}
+.lesson{margin-top:40px;scroll-margin-top:16px}.lab{border:1px solid var(--rule);background:var(--white);border-radius:17px;overflow:hidden}
+nav{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 15px;border-bottom:1px solid var(--rule);background:#e5efe7}
+button,select{font:inherit;color:var(--ink);border:1px solid var(--rule);background:var(--white);min-height:39px;border-radius:7px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--green);background:#ecf6ed}button:disabled{opacity:.55;cursor:default}
+button.active,button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+nav button{border-color:transparent;background:transparent;font-weight:650}.primary{background:var(--green);color:#fff;border-color:var(--green)}.primary:hover,.primary:focus-visible{background:#10563e}
+:focus-visible{outline:3px solid #415cc1;outline-offset:3px}
+.setup,.transport{padding:11px 15px;display:flex;flex-wrap:wrap;align-items:center;gap:9px 16px}.setup{border-bottom:1px solid #e3eae4}
+label{font-size:.875rem;font-weight:650}label.range{display:inline-flex;align-items:center;gap:8px}input[type=range]{accent-color:var(--green);width:94px}
+output{font-variant-numeric:tabular-nums}.range output{min-width:2.35em}.transport .range{flex:1;min-width:145px}.transport input[type=range]{flex:1}
+.help{color:var(--muted);font-size:.875rem;padding:0 15px;margin:9px 0}.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 15px}.panels.single{grid-template-columns:minmax(0,1fr)}
+figure{margin:0;min-width:0;border:1px solid #d4ded6;border-radius:10px;overflow:hidden;background:#fbfcf8}
+figcaption{font-size:.95rem;font-weight:700;padding:8px 11px;background:#eef4ee;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+figcaption span{font-weight:500;color:var(--muted);font-size:.875rem}
+canvas{display:block;width:100%;height:auto;background:#f4f7ef;touch-action:none}.single canvas{max-width:750px;margin:auto}canvas.editable{cursor:crosshair}
+.data{padding:7px 11px 10px;font-size:.875rem;color:var(--muted);min-height:46px}.data strong{color:var(--ink)}
+.legend{display:flex;gap:5px 16px;flex-wrap:wrap;padding:8px 15px 0;color:var(--muted);font-size:.875rem}.legend span{display:inline-flex;align-items:center;gap:5px}.swatch{display:inline-block;width:13px;height:13px;border-radius:3px;border:1px solid #243d322d}
+.status{margin:0;padding:10px 15px;background:#eef4ed;border-top:1px solid #d9e5da;min-height:50px}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding-left:22px}.flow li{padding:7px 0 8px 4px}.flow strong{display:block}.equation{font-family:ui-monospace,Consolas,monospace;background:#e8f0e6;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:#fff}
+table{width:100%;border-collapse:collapse;text-align:left}caption{caption-side:top;text-align:left;font-weight:700;padding:9px 11px}th,td{padding:9px 11px;border-bottom:1px solid #d6e2d9;vertical-align:top}th{background:#e9f1e9}tbody tr:last-child>*{border-bottom:0}.metrics td,.metrics th{white-space:nowrap}.metrics tr:last-child>*{background:#e2f1e7;font-weight:650}
+.note{margin:11px 0;color:var(--muted);font-size:.94rem}.worked{background:#e8f0e6;border-left:4px solid var(--green);padding:5px 15px;margin:14px 0}
+footer{margin:34px 0 26px;padding:12px 0;border-top:1px solid var(--rule);color:var(--muted);font-size:.94rem}footer a{margin-right:12px}
+[hidden]{display:none!important}
+@media(max-width:660px){.wrap{width:calc(100% - 22px)}.panels,.flow{grid-template-columns:1fr}.site .wrap{align-items:flex-start}.setup,.transport,.panels,.legend,.status{padding-left:10px;padding-right:10px}nav{padding:7px 8px;gap:4px}.lesson{margin-top:30px}}
+
+.lesson .lab{margin:14px 0 18px}.mini-body{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px;padding:12px 15px 0;align-items:stretch}
+.mini-caption{padding:14px 15px;background:#eef4ed;border-radius:8px}.mini-caption p{color:var(--muted)}
+.mini-maps{padding-top:12px}.coeff-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:12px}
+.coef{padding:7px 3px;text-align:center;font-size:.875rem;border-radius:5px;background:#e6ede7;color:#334b42;min-height:38px}
+.coef.derived{background:#e1ebf6;color:#243d72}.coef.free{background:var(--green);color:white;font-weight:750}
+@media(max-width:660px){.mini-body{grid-template-columns:minmax(0,1fr);padding:10px 10px 0}.mini-caption{padding:10px 12px}}
+
+/* Classroom projection and chapter navigation */
+:root{--paper:#edf2ed;--white:#fff;--green:#10604a;--ink:#142e2b;--muted:#395a50;--rule:#bfd2c8}
+body{font-size:17px;line-height:1.55}
+.wrap{width:min(1340px,calc(100% - 52px))}
+header.site{position:sticky;top:0;z-index:3;background:#133e35;color:#fff;border:0}
+.site .wrap{min-height:64px;justify-content:flex-start;padding:8px 0;gap:12px 26px}
+.site a{color:inherit}.site-brand{font-weight:760;white-space:nowrap;font-size:1.1rem}
+.site .chapter-menu{display:flex;flex:1;gap:5px 8px;flex-wrap:wrap;padding:0;border:0;background:transparent}
+.chapter-menu a{display:block;padding:7px 12px;border-radius:6px;font-weight:650;color:#deefe7}
+.chapter-menu a:hover,.chapter-menu a[aria-current=page]{color:#123c32;background:#dff2e6}
+.site button{border-color:#87ac9c;background:transparent;color:#fff;font-weight:670;white-space:nowrap}
+.site button:hover{background:#28574a}
+.lesson{margin:0;scroll-margin-top:82px;padding-top:clamp(15px,2.8vh,29px)}
+.lesson h1{margin:0;max-width:1150px;font-size:clamp(2rem,4vw,3.3rem);line-height:1.14;letter-spacing:-.035em}
+.lesson .lead{max-width:64rem;margin:7px 0 13px;font-size:clamp(1rem,1.6vw,1.24rem);color:var(--muted)}
+.lesson .lab{margin:10px 0 0;border-radius:13px}
+.lab nav{gap:5px 8px;padding:7px 13px;background:#e0eee5}
+button,select{min-height:40px}
+.lab nav button,.primary{font-weight:720}
+.setup,.transport{padding:7px 13px;gap:7px 13px}
+.setup label,#search-tools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+label,.data,.legend,.help{font-size:1rem}
+.help{margin:6px 0;padding:0 13px;line-height:1.38}
+.panels{gap:12px;padding-inline:13px}
+.lab figure{background:#eff4ed}
+.lab canvas{width:min(100%,82vh);margin:auto}
+.lab figcaption,.lab .data{background:#fff;font-size:1rem;padding:6px 11px}
+.lab figcaption span{font-size:.94rem}
+.lab .data{min-height:0;line-height:1.42}
+.mini-body{grid-template-columns:minmax(0,1.8fr) minmax(225px,1fr);gap:12px;padding:10px 13px 0}
+.mini-caption{padding:clamp(13px,2vw,23px)}
+.mini-caption h3{font-size:clamp(1.15rem,2.1vw,1.65rem);line-height:1.24}
+.mini-caption p{margin:.6em 0 0;font-size:clamp(1rem,1.55vw,1.19rem);line-height:1.52}
+.mini-maps{padding-top:10px}
+.coeff-tiles{gap:8px}.coef{font-size:1rem}
+.status{min-height:0;font-size:clamp(1rem,1.4vw,1.1rem);line-height:1.44}
+.demo-layout.focused{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(235px,1fr);gap:12px;padding:0 13px;align-items:stretch}
+.demo-layout.focused .panels{padding:0}
+.demo-layout.focused .demo-aside{display:flex;flex-direction:column;justify-content:center;gap:12px;background:#eef4ed;border:1px solid #d4ded6;border-radius:9px;padding:13px 15px}
+.demo-layout.focused .legend{padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 11px}
+.demo-layout.focused .status{border:0;padding:0;background:transparent}
+.demo-layout .legend{padding-block:7px}.demo-aside .swatch{flex:none}
+.chapter-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:12px 0 9px}
+.chapter-actions button{font-weight:650}.chapter-actions button:last-child{border-color:#7d9e8e}
+div.chapter-actions[hidden]{display:none}
+.more{color:var(--muted);padding:7px 0 9px}.more summary{font-weight:660;cursor:pointer;width:fit-content}
+.more[open]{margin-top:6px;border-top:1px solid var(--rule)}
+.more .table-wrap{margin-top:10px}
+footer{margin:10px 0 24px;padding:9px 0;font-size:.9rem}
+@media(max-width:800px){
+ .wrap{width:calc(100% - 26px)}.site .wrap{gap:7px 12px}.site .chapter-menu{order:3;flex-basis:100%;gap:4px}
+ .site .wrap{flex-wrap:wrap}.site button{margin-left:auto}.chapter-menu a{padding:5px 7px}
+ .mini-body,.demo-layout.focused{grid-template-columns:1fr}
+ .lab canvas{width:100%}.lesson h1{font-size:clamp(1.7rem,5vw,2.4rem)}
+ .mini-caption{padding:10px 12px}.lesson{padding-top:13px}
+}
+@media(max-width:510px){
+ .wrap{width:calc(100% - 20px)}.panels{grid-template-columns:1fr}
+ .coef{font-size:.875rem}.chapter-menu a,.site-brand{font-size:.9375rem}
+}
+@media(min-width:801px) and (max-height:800px){
+ .site .wrap{min-height:54px}.lesson{padding-top:14px}.lesson h1{font-size:clamp(1.9rem,3.5vw,2.7rem)}
+ .lesson .lead{margin:4px 0 8px}.lab canvas{width:min(100%,75vh)}
+ .chapter-actions{margin:8px 0 5px}
+}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="site-brand" href="#algorithm">SANDO 航迹规划</a>
+    <nav class="chapter-menu" aria-label="课堂展示章节">
+      <a href="#algorithm" data-chapter-link aria-current="page">用了什么算法</a>
+      <a href="#comparison" data-chapter-link>优势与改进</a>
+      <a href="#example" data-chapter-link>具体怎么求解</a>
+    </nav>
+    <button type="button" id="full-screen" hidden>全屏</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="lesson" id="algorithm" data-chapter="用了什么算法">
+    <h1>无人机怎么穿过动态航道？</h1>
+    <p class="lead">同一条路，现在能走，飞到时也能走吗？看 SANDO 怎样先找路、再划出安全空间，最后算出飞行曲线。</p>
+    <div class="lab" aria-label="SANDO 算法流程动画">
+      <nav aria-label="算法流程">
+        <button type="button" data-flow="0" aria-pressed="true">感知障碍</button>
+        <button type="button" data-flow="1" aria-pressed="false">热力图搜索</button>
+        <button type="button" data-flow="2" aria-pressed="false">时空走廊</button>
+        <button type="button" data-flow="3" aria-pressed="false">求解与执行</button>
+      </nav>
+      <div class="mini-body">
+        <figure><canvas id="flow-map" width="750" height="390" aria-label="SANDO 流程动画地图"></canvas></figure>
+        <aside class="mini-caption"><h3 id="flow-title"></h3><p id="flow-note"></p></aside>
+      </div>
+      <div class="transport">
+        <button type="button" class="primary" id="flow-play">播放算法流程</button>
+        <button type="button" id="flow-next">下一阶段</button>
+        <label class="range">流程进度 <input id="flow-progress" type="range" min="0" value="0"><output id="flow-readout" for="flow-progress"></output></label>
+      </div>
+    </div>
+    <details class="more">
+      <summary>论文算法、术语与安全条件</summary>
+      <p class="copy">SANDO 是一套三维滚动规划方法。输入是无人机状态、目标和传感器当前掌握的障碍信息，输出是一段带时间的连续轨迹。论文用点云占据变化检测和跟踪移动障碍，再把位置与短期预测交给规划器。</p>
+    <ol class="flow">
+      <li><strong>热力图 A* 找大致路线</strong>把静态障碍和移动障碍当前占据的位置设为不可通过。把靠墙、靠近障碍当前位置和预测运动带的区域设为较高代价。搜索用 <span class="equation">f = g + h</span>，其中 <i>g</i> 累加每一步的距离和热代价，<i>h</i> 估算还要走多远。</li>
+      <li><strong>生成时空安全走廊 STSFC</strong>按每段的结束时刻，把已知障碍按速度上界和估计误差扩张。原论文还对未知空间留出余量，防止未观测障碍在这段时间内进入已知区域。每一时段有多块候选凸走廊。</li>
+      <li><strong>降维后用 MIQP 解轨迹</strong>轨迹用分段三次 Bézier 曲线表示。整数变量选走廊，连续变量定曲线，目标兼顾平滑性和接近局部目标。端点和段间连续性等式可预先消元，四段时每轴 16 个系数只剩 1 个自由变量。曲线的控制点落在同一个凸走廊里，整段曲线也在其中。</li>
+      <li><strong>边执行边重新规划</strong>用最新感知求下一段，找到可行轨迹后更新。如果该轮求解失败，论文继续执行之前已承诺的轨迹并在后续轮次重试。安全结论覆盖当前规划时域，依赖障碍大小、速度与估计误差有界及满足跟踪条件。</li>
+    </ol>
+    </details>
+  </section>
+  <section class="lesson" id="comparison" data-chapter="优势与改进">
+    <h1>和其他算法比，SANDO 改进在哪？</h1>
+    <p class="lead">用同一张地图看三件事：怎么选路、怎么留出安全空间、怎么减少求解量。</p>
+    <div class="lab" aria-label="SANDO 改进对照动画">
+      <nav aria-label="选择对照实验">
+        <button type="button" data-compare="path" aria-pressed="true">路径代价</button>
+        <button type="button" data-compare="space" aria-pressed="false">避障空间</button>
+        <button type="button" data-compare="coeff" aria-pressed="false">变量消元</button>
+      </nav>
+      <div class="panels mini-maps" id="compare-maps">
+        <figure><figcaption id="compare-left-title"></figcaption><canvas id="compare-left-map" width="750" height="390" aria-label="基线算法对照图"></canvas><div class="data" id="compare-left-data"></div></figure>
+        <figure><figcaption id="compare-right-title"></figcaption><canvas id="compare-right-map" width="750" height="390" aria-label="SANDO 算法对照图"></canvas><div class="data" id="compare-right-data"></div></figure>
+      </div>
+      <div class="panels mini-maps" id="compare-coeff" hidden>
+        <figure><figcaption>消元前 · 每轴 16 个系数</figcaption><div class="coeff-tiles" id="coeff-before"></div></figure>
+        <figure><figcaption id="coeff-title"></figcaption><div class="coeff-tiles" id="coeff-after"></div></figure>
+      </div>
+      <div class="transport">
+        <button type="button" class="primary" id="compare-play">播放对照</button>
+        <label class="range"><span id="compare-label">扩展步</span> <input id="compare-progress" type="range" min="0" value="0"><output id="compare-readout" for="compare-progress"></output></label>
+      </div>
+      <p class="status" id="compare-note"></p>
+    </div>
+    <details class="more">
+      <summary>其他规划器对照与论文实验结果</summary>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">对照方法</th><th scope="col">怎么处理</th><th scope="col">SANDO 的改进与代价</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Dijkstra / 普通 A*</th><td>这里以几何路长为代价。Dijkstra 按已走代价扩展，A* 再利用到终点的距离引导。</td><td>热力图 A* 给高风险区域加价。可能多走几格，给后续轨迹留空间。页面用相同地图和同一套邻接规则对比。</td></tr>
+          <tr><th scope="row">EGO-Swarm2 / FAPP</th><td>论文对比中，用惩罚项鼓励避障并满足动力学限制。</td><td>前端仍用软代价引路，后端把走廊和动力学限制作为硬约束，要求整段曲线符合。空间被堵时，求解会返回不可行。</td></tr>
+          <tr><th scope="row">整段统一膨胀</th><td>各时段都按整个规划时域内的最大可达范围留空。</td><td>时空走廊只用该段终点时间计算可达范围，前几段可保留更多空间。候选走廊越多，整数求解的负担也会增加。</td></tr>
+          <tr><th scope="row">原始 MIQP / FASTER</th><td>FASTER 在静态走廊中使用硬约束 MIQP。原始写法同时优化全部多项式系数。</td><td>论文对本方法做了变量消元消融，同一组等式经代入后仍满足，优化更小。论文报告最高 7.4 倍优化加速，这是消融结果。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap" style="margin-top:12px">
+      <table class="metrics">
+        <caption>论文表 VI · 困难动态场景，带障碍真值的基准</caption>
+        <thead><tr><th scope="col">方法</th><th scope="col">任务成功率</th><th scope="col">单次优化</th><th scope="col">速度约束违反率</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">EGO-Swarm2</th><td>80%</td><td>18.7 ms</td><td>5.1%</td></tr>
+          <tr><th scope="row">FAPP</th><td>50%</td><td>0.6 ms</td><td>3.1%</td></tr>
+          <tr><th scope="row">I-MPC（v=2，a=2）</th><td>40%</td><td>31.7 ms</td><td>0%</td></tr>
+          <tr><th scope="row">SANDO（N=5，P=2）</th><td>100%</td><td>4.3 ms</td><td>0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">I-MPC 行取表 VI 中困难场景成功率最高的参数组，其约束统计包含跟踪仿真。只有点云感知时，论文表 VII 在 N=5、P=2 下的简单、中等、困难任务成功率分别为 80%、60%、40%。这些数值来自论文实验，互动图使用教学参数。</p>
+    </details>
+  </section>
+  <section class="lesson" id="example" data-chapter="具体怎么求解">
+    <h1>看一次交叉避障怎么求解</h1>
+    <p class="lead">无人机从左往右飞，移动障碍由下往上经过交叉口。先看两者如何错开，再回看这条曲线怎么求出来。</p>
+  <section class="lab" aria-label="交叉航道互动实验">
+    <nav aria-label="求解步骤">
+      <button type="button" data-stage="search" aria-pressed="false">热力图 A*</button>
+      <button type="button" data-stage="corridor" aria-pressed="false">时空安全走廊</button>
+      <button type="button" data-stage="trajectory" aria-pressed="true">飞行与避障</button>
+    </nav>
+    <div class="setup">
+      <div id="search-tools">
+        <label>左侧基线 <select id="baseline"><option value="astar">普通 A*</option><option value="dijkstra">Dijkstra</option></select></label>
+        <label>地图操作 <select id="edit"><option value="inspect">拖动起终点</option><option value="start">放置起点</option><option value="goal">放置终点</option><option value="wall">增删墙格</option></select></label>
+        <label class="range">热权重 <input type="range" id="weight" min="0" max="10" step=".5" value="5"><output for="weight" id="weight-value">5.0</output></label>
+      </div>
+      <label class="range">障碍速度上界 <input type="range" id="speed" min=".15" max="1.25" step=".05" value=".65"><output for="speed" id="speed-value">0.65</output> 格/秒</label>
+      <button type="button" id="restore">恢复初始算例</button>
+    </div>
+    <p id="help" class="help"></p>
+    <div class="demo-layout focused" id="demo-layout">
+    <div class="panels single" id="panels">
+      <figure id="left">
+        <figcaption><strong id="left-title">普通 A*</strong><span id="left-subtitle">按几何距离找路</span></figcaption>
+        <canvas id="map-left" width="750" height="390" tabindex="0" aria-label="左侧基线路径图"></canvas>
+        <div class="data" id="left-data"></div>
+      </figure>
+      <figure id="right">
+        <figcaption><strong id="right-title">SANDO 前端</strong><span id="right-subtitle">距离加热代价</span></figcaption>
+        <canvas id="map-right" width="750" height="390" tabindex="0" aria-label="右侧 SANDO 航迹图"></canvas>
+        <div class="data" id="right-data"></div>
+      </figure>
+    </div>
+    <div class="demo-aside">
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="legend" id="legend" aria-label="地图图例"></div>
+    </div>
+    </div>
+    <div class="transport">
+      <button type="button" id="play" class="primary">播放</button>
+      <button type="button" id="step">下一步</button>
+      <button type="button" id="rewind">回到开头</button>
+      <button type="button" id="crossing">停在 2.8 秒</button>
+      <label class="range"><span id="progress-label">扩展步</span><input type="range" id="progress" min="0" max="1" value="1"><output id="progress-value" for="progress"></output></label>
+    </div>
+  </section>
+    <details class="more">
+      <summary>算例数字、求解细节与适用范围</summary>
+      <div class="worked">
+      <p><strong>算一段给你看。</strong>默认每段 1.4 秒，障碍半宽 0.30 格，机身与误差余量合计 0.30 格。速度上界为 0.65 格/秒。第一层的半宽为 <span class="equation">0.30 + 0.30 + 0.65 × 1.4 = 1.51 格</span>。第四层为 4.24 格。切换层数就能从图上看到可用空间为何变小。</p>
+      <p><strong>看默认地图的结果。</strong>普通 A* 走 20 格，SANDO 前端走约 21.66 格，累计热量从 1.03 降到 0.03。随后求得的曲线在第 2 段结束时经过约 (12, 5)，从障碍可达区的上方通过。</p>
+      <p><strong>再求一条能飞的曲线。</strong>四段曲线首尾停稳，段与段位置、速度、加速度连续。网页枚举可行矩形的分配，再对每个分配解析求解降维后的二次目标，使 jerk 平方和最小。拖动轨迹时间轴，逐段查看所选走廊和四个控制点。</p>
+    </div>
+    <p class="copy note">网页将原论文的三维体素与多面体简化为二维格与矩形。障碍位置和运动提示由算例给出。局部求解使用固定段长、固定末点和逐轴动力学上界，走廊从参考路附近的可行栅格生成。论文实现使用点云、障碍跟踪、三维凸分解和 Gurobi，另外搜索可行的时间分配。</p>
+    </details>
+  </section>
+  <div class="chapter-actions" id="chapter-actions" hidden>
+    <button type="button" id="chapter-prev">上一页</button>
+    <button type="button" id="chapter-next">下一页</button>
+  </div>
+  <footer id="sources">
+    <a href="https://doi.org/10.1109/TRO.2026.3738474">SANDO 正式论文</a>
+    <a href="https://arxiv.org/html/2604.07599v3">作者预印本及表 VI、VII</a>
+    <a href="https://github.com/mit-acl/sando">作者代码</a>
+    <a href="https://www.redblobgames.com/pathfinding/a-star/introduction.html">Red Blob Games 交互参考</a>
+  </footer>
+</main>
+<script>
+"use strict";
+
+const W=25, H=13, N=4, DT=1.4, EPS=1e-8;
+const initialStart=[2,7], initialGoal=[22,7], obstacle=[12,10];
+const wallsAtStart=[[5,2,4,2],[18,0,2,3],[17,9,4,2],[5,11,4,1],[22,3,2,2]];
+const id=(x,y)=>y*W+x;
+const xy=i=>[i%W,Math.floor(i/W)];
+const inside=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
+const cells=Array.from({length:W*H},(_,i)=>i);
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const relativeHeat=(d,r)=>Math.max(0,1-d/r)**2;
+const getWalls=()=>{
+  const set=new Set();
+  for(const [x,y,w,h] of wallsAtStart){
+    for(let dy=0;dy<h;dy++) for(let dx=0;dx<w;dx++) set.add(id(x+dx,y+dy));
+  }
+  return set;
+};
+const reach=(layer,speed)=>.60+layer*DT*speed;
+const obstacleAt=(time,speed)=>[obstacle[0],obstacle[1]-Math.min(.60,speed)*time];
+function blockedAt(x,y,radius){
+  return Math.abs(x-obstacle[0])<radius+.5 && Math.abs(y-obstacle[1])<radius+.5;
+}
+function riskField(walls,speed){
+  const edge=[...walls].map(xy).filter(([x,y])=>
+    [[x-1,y],[x+1,y],[x,y-1],[x,y+1]].some(([a,b])=>!inside(a,b)||!walls.has(id(a,b))));
+  const horizon=N*DT;
+  const tube=Array.from({length:13},(_,i)=>{
+    const t=i*horizon/12;
+    return {center:obstacleAt(t,speed), decay:Math.exp(-2*t/horizon)};
+  });
+  return cells.map(i=>{
+    const point=xy(i);
+    const staticHeat=edge.reduce((best,p)=>Math.max(best,.8*relativeHeat(dist(p,point),2.8)),0);
+    const base=relativeHeat(dist(point,obstacle),reach(N,speed));
+    const trail=tube.reduce((best,p)=>Math.max(best,2*p.decay*relativeHeat(dist(p.center,point),1.8)),0);
+    return Math.max(staticHeat,base+trail);
+  });
+}
+function search(start,goal,blocked,field,weight,useHeuristic){
+  const empty={path:[],events:[],length:0,risk:0,cost:Infinity};
+  if(blocked.has(start)||blocked.has(goal)) return empty;
+  const target=xy(goal), open=new Set([start]), closed=new Set(), events=[];
+  const g=new Float64Array(cells.length).fill(Infinity), parent=new Int16Array(cells.length).fill(-1);
+  const h=cells.map(i=>useHeuristic?dist(xy(i),target):0);
+  g[start]=0;
+  while(open.size){
+    let current=open.values().next().value;
+    for(const node of open){
+      const delta=g[node]+h[node]-g[current]-h[current];
+      if(delta < -EPS || (Math.abs(delta)<=EPS && h[node]<h[current])) current=node;
+    }
+    open.delete(current);
+    closed.add(current);
+    const [x,y]=xy(current);
+    if(current!==goal){
+      for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){
+        if(!inside(x+dx,y+dy)||(!dx&&!dy)) continue;
+        const next=id(x+dx,y+dy);
+        if(blocked.has(next)||closed.has(next)) continue;
+        if(dx&&dy&&(blocked.has(id(x+dx,y))||blocked.has(id(x,y+dy)))) continue;
+        const amount=g[current]+Math.hypot(dx,dy)+weight*field[next];
+        if(amount+EPS>=g[next]) continue;
+        g[next]=amount;
+        parent[next]=current;
+        open.add(next);
+      }
+    }
+    events.push({node:current,frontier:[...open],g:g[current],h:h[current]});
+    if(current===goal){
+      const path=[];
+      for(let node=goal;node!==-1;node=parent[node]) path.push(node);
+      path.reverse();
+      const length=path.slice(1).reduce((sum,node,k)=>sum+dist(xy(node),xy(path[k])),0);
+      const risk=path.slice(1).reduce((sum,node)=>sum+field[node],0);
+      return {path,events,length,risk,cost:g[current]};
+    }
+  }
+  return {...empty,events};
+}
+function corridorRects(walls,guide,radius){
+  const rectangles=[], route=guide.map(xy);
+  for(let top=0;top<H;top++){
+    const valid=new Array(W).fill(true);
+    for(let bottom=top;bottom<H;bottom++){
+      let left=-1;
+      for(let x=0;x<=W;x++){
+        if(x<W){
+          valid[x]=valid[x]&&!walls.has(id(x,bottom))&&!blockedAt(x,bottom,radius);
+          if(valid[x]){
+            if(left<0) left=x;
+            continue;
+          }
+        }
+        if(left<0) continue;
+        const right=x-1;
+        if(route.some(([a,b])=>a>=left&&a<=right&&b>=top&&b<=bottom)){
+          rectangles.push({lo:[left-.498,top-.498],hi:[right+.498,bottom+.498],area:(right-left+1)*(bottom-top+1)});
+        }
+        left=-1;
+      }
+    }
+  }
+  const maximal=[];
+  for(const rect of rectangles.sort((a,b)=>b.area-a.area)){
+    if(!maximal.some(other=>other.lo.every((lo,k)=>lo<=rect.lo[k]&&other.hi[k]>=rect.hi[k]))){
+      maximal.push(rect);
+    }
+  }
+  return maximal;
+}
+function cubicControls(start,goal,q){
+  const displacement=goal-start;
+  const offset=q-start;
+  const cubics=[offset-5*displacement/6,8*displacement/3-3*offset,
+    3*offset-17*displacement/6,displacement-offset];
+  const result=[];
+  let p=start,v=0,a=0;
+  // Integrate on a unit segment, then express its cubic as four Bézier points.
+  for(const cubic of cubics){
+    const next=p+v+a/2+cubic;
+    result.push([p,p+v/3,p+2*v/3+a/6,next]);
+    p=next;
+    v+=a+3*cubic;
+    a+=6*cubic;
+  }
+  return result;
+}
+function clip(interval,m,b,lo,hi){
+  if(Math.abs(m)<EPS) return b>=lo-EPS&&b<=hi+EPS;
+  const t1=(lo-b)/m,t2=(hi-b)/m;
+  interval[0]=Math.max(interval[0],Math.min(t1,t2));
+  interval[1]=Math.min(interval[1],Math.max(t1,t2));
+  return interval[0]<=interval[1]+EPS;
+}
+function affineControls(start,goal){
+  const constant=cubicControls(start,goal,0), unit=cubicControls(start,goal,1);
+  return constant.map((piece,j)=>piece.map((b,k)=>[unit[j][k]-b,b]));
+}
+function derivative(points){
+  return points.slice(1).map(([m,b],i)=>{
+    const scale=(points.length-1)/DT;
+    return [(m-points[i][0])*scale,(b-points[i][1])*scale];
+  });
+}
+function solveTrajectory(start,goal,layers){
+  if(layers.some(list=>!list.length)) return null;
+  const basis=start.map((v,axis)=>affineControls(v,goal[axis]));
+  const ideal=start.map((v,axis)=>v+(goal[axis]-v)*11/12);
+  // The eliminated objective is a positive multiple of squared distance to ideal.
+  const unrestricted=start.map(()=>[-Infinity,Infinity]);
+  for(let axis=0;axis<2;axis++){
+    for(const piece of basis[axis]){
+      let controls=piece;
+      for(const limit of [9,12,32]){
+        controls=derivative(controls);
+        for(const [m,b] of controls) if(!clip(unrestricted[axis],m,b,-limit,limit)) return null;
+      }
+    }
+  }
+  let best=null;
+  function visit(layer,intervals,choice){
+    const q=ideal.map((v,i)=>clamp(v,...intervals[i]));
+    const error=(q[0]-ideal[0])**2+(q[1]-ideal[1])**2;
+    if(best&&error>=best.error-EPS) return;
+    if(layer===N){
+      best={q,error,choice};
+      return;
+    }
+    for(const rect of layers[layer]){
+      const next=intervals.map(interval=>interval.slice());
+      const feasible=basis.every((byLayer,axis)=>byLayer[layer].every(([m,b])=>
+        clip(next[axis],m,b,rect.lo[axis],rect.hi[axis])));
+      if(feasible) visit(layer+1,next,[...choice,rect]);
+    }
+  }
+  visit(0,unrestricted,[]);
+  if(!best) return null;
+  const poles=start.map((v,i)=>cubicControls(v,goal[i],best.q[i]));
+  best.pieces=poles[0].map((piece,j)=>piece.map((x,k)=>[x,poles[1][j][k]]));
+  best.jerk=best.pieces.reduce((sum,piece)=>sum+[0,1].reduce((s,k)=>{
+    const jerk=6*(piece[3][k]-3*piece[2][k]+3*piece[1][k]-piece[0][k])/DT**3;
+    return s+jerk**2*DT;
+  },0),0);
+  return best;
+}
+function compute(start,goal,walls,speed,weight,baseline){
+  const field=riskField(walls,speed);
+  const occupied=new Set(walls);
+  for(const i of cells) if(blockedAt(...xy(i),reach(0,speed))) occupied.add(i);
+  const left=search(start,goal,occupied,field,0,baseline!=="dijkstra");
+  const right=search(start,goal,occupied,field,weight,true);
+  const layers=Array.from({length:N},(_,i)=>corridorRects(walls,right.path,reach(i+1,speed)));
+  const trajectory=solveTrajectory(xy(start),xy(goal),layers);
+  return {field,occupied,left,right,layers,trajectory};
+}
+function bezier(points,t){
+  const u=1-t;
+  return [0,1].map(k=>u**3*points[0][k]+3*u*u*t*points[1][k]+3*u*t*t*points[2][k]+t**3*points[3][k]);
+}
+
+const $=s=>document.getElementById(s);
+const palette={wall:"#516b65",heat:"#ef9a50",visited:"#a4cbd1",frontier:"#3a8c96",
+  route:"#304bb0",hint:"#88a9a0",blocked:"#c75e34",corridor:"#279266",curve:"#133ea4",text:"#142c29"};
+const S=30;
+let stage="search", value=0, timer=0, start=id(...initialStart), goal=id(...initialGoal);
+let walls=getWalls(), lab=null, drag=null, cursor=null;
+const number=(n,d=2)=>n.toFixed(d);
+const coordinates=p=>"("+p.map(n=>number(n,1)).join(", ")+")";
+const speed=()=>Number($("speed").value);
+const gridCenter=p=>p.map(n=>(n+.5)*S);
+const contexts=[$("map-left"),$("map-right")].map(canvas=>canvas.getContext("2d"));
+function stroke(ctx,points,color,width,dash=[]){
+  if(points.length<2) return;
+  ctx.save();
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
+  ctx.lineJoin="round";
+  ctx.lineCap="round";
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  points.forEach((p,i)=>{
+    const [x,y]=gridCenter(p);
+    if(i===0) ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  ctx.restore();
+}
+function box(ctx,lo,hi,fill,edge,dashed=false){
+  const [x,y]=gridCenter(lo), [a,b]=gridCenter(hi);
+  ctx.save();
+  if(fill){ctx.fillStyle=fill;ctx.fillRect(x,y,a-x,b-y);}
+  if(edge){
+    ctx.strokeStyle=edge;ctx.lineWidth=2;
+    if(dashed) ctx.setLineDash([7,5]);
+    ctx.strokeRect(x,y,a-x,b-y);
+  }
+  ctx.restore();
+}
+function square(ctx,i,color,inset=0){
+  const [x,y]=xy(i);
+  ctx.fillStyle=color;
+  ctx.fillRect(x*S+inset,y*S+inset,S-2*inset,S-2*inset);
+}
+function dot(ctx,p,background,label="",radius=10){
+  const [x,y]=gridCenter(p);
+  ctx.save();
+  ctx.beginPath();ctx.arc(x,y,radius,0,2*Math.PI);
+  ctx.fillStyle=background;ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();
+  if(label){
+    ctx.fillStyle="#fff";ctx.font="bold 15px system-ui";
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,x,y);
+  }
+  ctx.restore();
+}
+function grid(ctx,withHeat){
+  ctx.fillStyle="#f6f8ef";
+  ctx.fillRect(0,0,W*S,H*S);
+  if(withHeat){
+    for(const i of cells){
+      const heat=lab.field[i];
+      if(heat>0) square(ctx,i,"rgba(236,133,50,"+Math.min(.65,heat*.30)+")");
+    }
+  }
+  ctx.beginPath();ctx.strokeStyle="#bad0c47a";ctx.lineWidth=1;
+  for(let x=1;x<W;x++){ctx.moveTo(x*S,0);ctx.lineTo(x*S,H*S);}
+  for(let y=1;y<H;y++){ctx.moveTo(0,y*S);ctx.lineTo(W*S,y*S);}
+  ctx.stroke();
+  for(const i of walls) square(ctx,i,palette.wall,1);
+}
+function anchors(ctx,{time=null,showCursor=false}={}){
+  if(time===null){
+    for(const i of lab.occupied) if(!walls.has(i)) square(ctx,i,"#c36a4888",2);
+  }else{
+    stroke(ctx,[obstacle,obstacleAt(N*DT,speed())],palette.blocked,2,[5,5]);
+    box(ctx,obstacle.map(v=>v-.3),obstacle.map(v=>v+.3),null,palette.blocked,true);
+  }
+  dot(ctx,xy(start),"#06704d","S",11);
+  dot(ctx,xy(goal),"#874495","G",11);
+  dot(ctx,time===null?obstacle:obstacleAt(time,speed()),palette.blocked,"障",11);
+  if(showCursor&&cursor!==null) box(ctx,xy(cursor).map(x=>x-.46),xy(cursor).map(x=>x+.46),null,palette.route,true);
+}
+function paintSearch(ctx,result,withHeat,frame,showCursor=false){
+  grid(ctx,withHeat);
+  const count=Math.min(frame,result.events.length);
+  result.events.slice(0,count).forEach(event=>square(ctx,event.node,palette.visited+"90",4));
+  if(count){
+    for(const i of result.events[count-1].frontier) square(ctx,i,palette.frontier+"b8",8);
+    if(count<result.events.length) dot(ctx,xy(result.events[count-1].node),palette.frontier,"",7);
+  }
+  if(count===result.events.length) stroke(ctx,result.path.map(xy),palette.route,4);
+  anchors(ctx,{showCursor});
+}
+function area(ctx,radius,fill,edge,dashed){
+  box(ctx,obstacle.map(v=>v-radius),obstacle.map(v=>v+radius),fill,edge,dashed);
+}
+function paintLocal(ctx,layer,view,trajectoryTime=0){
+  grid(ctx,false);
+  const r=reach(layer+1,speed());
+  for(const i of cells){
+    if(!walls.has(i)&&blockedAt(...xy(i),r)) square(ctx,i,"#c75e342c",1);
+  }
+  area(ctx,r,"#c75e3425",palette.blocked,false);
+  if(view==="corridor") area(ctx,reach(N,speed()),null,palette.blocked,true);
+  stroke(ctx,lab.right.path.map(xy),palette.hint,3,[6,5]);
+  const best=lab.trajectory;
+  if(view==="corridor"){
+    for(const rect of lab.layers[layer]) box(ctx,rect.lo,rect.hi,null,"#2792664d",true);
+  }
+  if(best){
+    const selected=best.choice[layer];
+    box(ctx,selected.lo,selected.hi,"#61ca902a",palette.corridor);
+    if(view==="trajectory"){
+      best.pieces.forEach((piece,i)=>{
+        const points=Array.from({length:29},(_,k)=>bezier(piece,k/28));
+        stroke(ctx,points,i===layer?palette.curve:"#788bbd",i===layer?5:3);
+      });
+      const piece=best.pieces[layer], t=clamp(trajectoryTime/DT-layer,0,1);
+      stroke(ctx,piece,palette.curve,1.5,[4,5]);
+      piece.forEach(point=>dot(ctx,point,palette.curve,"",4.5));
+      dot(ctx,bezier(piece,t),palette.curve,"机",11);
+    }
+  }
+  anchors(ctx,{time:view==="trajectory"?trajectoryTime:null});
+}
+function describeSearch(result){
+  const count=Math.min(value,result.events.length);
+  if(count<result.events.length){
+    const node=result.events[count-1];
+    return node?"扩展 "+count+" 格 · 当前格 "+coordinates(xy(node.node))+" · g="+number(node.g)+"，h="+number(node.h):"等待开始搜索";
+  }
+  if(!result.path.length) return "已扩展 "+count+" 格 · 无可达路径";
+  return "扩展 "+count+" 格 · 路长 "+number(result.length)+" 格 · 累计热量 "+number(result.risk);
+}
+function limit(){
+  if(stage==="corridor") return N;
+  if(stage==="trajectory") return Math.round(N*DT*10);
+  return Math.max(lab.left.events.length,lab.right.events.length);
+}
+function legends(entries){
+  $("legend").replaceChildren(...entries.map(([label,color])=>{
+    const row=document.createElement("span"), swatch=document.createElement("i");
+    swatch.className="swatch";swatch.style.background=color;swatch.setAttribute("aria-hidden","true");
+    row.append(swatch,document.createTextNode(label));
+    return row;
+  }));
+}
+const searchLegend=[["墙格",palette.wall],["障碍当前占据","#c36a48"],["风险热量",palette.heat],
+  ["已扩展",palette.visited],["搜索前沿",palette.frontier],["搜索路径",palette.route]];
+function render(){
+  const min=stage==="corridor"?1:0, max=limit(), time=value/10;
+  const layer=stage==="corridor"?value-1:Math.min(N-1,Math.floor((time+EPS)/DT));
+  $("progress").min=min;$("progress").max=max;$("progress").value=value;
+  $("play").disabled=max<=min;$("step").disabled=value>=max;$("rewind").disabled=value===min;
+  $("progress-value").textContent=stage==="trajectory"?number(time,1)+" 秒":value+" / "+max;
+  if(stage==="search"){
+    paintSearch(contexts[0],lab.left,false,value,true);paintSearch(contexts[1],lab.right,true,value,true);
+    $("left-data").textContent=describeSearch(lab.left);
+    $("right-data").textContent=describeSearch(lab.right);
+    $("status").textContent=lab.right.path.length
+      ?"搜索播放比较同一感知帧内的扩展顺序。切到「飞行与避障」观看障碍随时间移动。"
+      :"当前占据地图下没有可达路径。可以移动端点、撤去墙格或恢复初始算例。";
+  }else{
+    paintLocal(contexts[1],layer,stage,time);
+    if(stage==="corridor"){
+      $("right-data").textContent="第 "+(layer+1)+" 层 · 截止 "+number((layer+1)*DT,1)+" 秒 · 膨胀半宽 "+number(reach(layer+1,speed()))+" 格 · "+lab.layers[layer].length+" 块候选矩形";
+      $("status").textContent="橙色实线圈住这一段的障碍可达区，虚线是整个 5.6 秒的范围。绿色实填是这一段选中的安全走廊。";
+    }else{
+      const plan=lab.trajectory;
+      const localT=clamp(time/DT-layer,0,1);
+      $("right-data").textContent=plan?"第 "+(layer+1)+" 段 · 无人机 "+coordinates(bezier(plan.pieces[layer],localT))+" · 障碍 "+coordinates(obstacleAt(time,speed()))
+        :"当前参数下未找到同时满足走廊和动力学约束的四段曲线";
+      $("status").textContent=plan?"蓝点是无人机，橙点是移动障碍。橙色区域是本段结束前障碍可能到达的范围，绿框是这一段允许无人机飞行的走廊。"
+        :"这个固定时长的教学模型当前不可行。降低障碍速度上界、清除自加墙格或恢复初始算例后可继续比较。";
+    }
+  }
+}
+function playLabel(){return stage==="search"?"播放搜索":stage==="corridor"?"播放时间层":"播放飞行与避障";}
+function stop(){
+  if(timer) clearInterval(timer);
+  timer=0;$("play").textContent=playLabel();
+}
+function recompute(fromStart=false){
+  stop();
+  $("speed-value").textContent=number(speed());
+  $("weight-value").textContent=number(Number($("weight").value),1);
+  const base=$("baseline").value;
+  $("left-title").textContent=base==="astar"?"普通 A*":"Dijkstra";
+  $("left-subtitle").textContent=base==="astar"?"几何代价与距离启发":"仅按已走代价扩展";
+  lab=compute(start,goal,walls,speed(),Number($("weight").value),base);
+  if(stage==="search") value=fromStart?0:limit();
+  stopCompare();
+  if(compareMode==="path") compareFrame=compareEnd();
+  render();
+  renderFlow();
+  renderCompare();
+}
+function setStage(next){
+  stage=next;stop();
+  const isSearch=stage==="search", isCorridor=stage==="corridor";
+  document.querySelectorAll("[data-stage]").forEach(button=>button.setAttribute("aria-pressed",button.dataset.stage===stage));
+  $("left").hidden=!isSearch;$("map-right").tabIndex=isSearch?0:-1;
+  $("search-tools").hidden=!isSearch;
+  $("panels").classList.toggle("single",!isSearch);
+  $("demo-layout").classList.toggle("focused",!isSearch);
+  $("crossing").hidden=stage!=="trajectory";
+  for(const context of contexts) context.canvas.classList.toggle("editable",isSearch);
+  $("progress-label").textContent=isSearch?"扩展步":isCorridor?"时间层":"轨迹时间";
+  $("right-title").textContent=isSearch?"SANDO 前端":isCorridor?"时空安全走廊":"四段 Bézier 航迹";
+  $("right-subtitle").textContent=isSearch?"距离加热代价":isCorridor?"本层与整段膨胀对照":"每段选择一个候选走廊";
+  $("help").textContent=isSearch?"拖动 S 或 G 更换起终点。选择放置或增删墙格可点击地图，键盘可用方向键与回车。"
+    :isCorridor?"切换时间层，观察同一障碍未来有可能占据多大范围。":"播放或拖动时间轴，观察无人机和障碍物如何同时通过交叉口。";
+  legends(isSearch?searchLegend:[["墙格",palette.wall],["障碍未来可达区","#e9a88d"],
+    ["热力搜索路径",palette.hint],["选中的走廊",palette.corridor],...(isCorridor?[]:[["运动障碍",palette.blocked],["无人机与优化轨迹",palette.curve]])]);
+  value=isSearch?limit():isCorridor?1:0;
+  render();
+}
+function editCell(i,action){
+  if(action==="wall"){
+    if(i===start||i===goal||(!walls.has(i)&&blockedAt(...xy(i),reach(0,speed())))) return;
+    if(walls.has(i)) walls.delete(i);else walls.add(i);
+  }else{
+    if(lab.occupied.has(i)||(action==="start"?i===goal:i===start)) return;
+    if(action==="start") start=i;else goal=i;
+  }
+  recompute();
+}
+function mapCell(event){
+  const rect=event.currentTarget.getBoundingClientRect();
+  const x=clamp(Math.floor((event.clientX-rect.left)*W/rect.width),0,W-1);
+  const y=clamp(Math.floor((event.clientY-rect.top)*H/rect.height),0,H-1);
+  return id(x,y);
+}
+for(const ctx of contexts){
+  const canvas=ctx.canvas;
+  canvas.addEventListener("pointerdown",event=>{
+    if(stage!=="search"||event.button!==0) return;
+    const i=mapCell(event), tool=$("edit").value;
+    cursor=null;
+    if(tool==="inspect"){
+      drag=i===start?"start":i===goal?"goal":null;
+      if(drag) canvas.setPointerCapture(event.pointerId);
+      render();
+    }else editCell(i,tool);
+  });
+  canvas.addEventListener("pointermove",event=>{
+    if(!drag||stage!=="search") return;
+    const i=mapCell(event);
+    if(i!==(drag==="start"?start:goal)) editCell(i,drag);
+  });
+  canvas.addEventListener("lostpointercapture",()=>{drag=null;});
+  canvas.addEventListener("keydown",event=>{
+    if(stage!=="search") return;
+    const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+    if(step){
+      event.preventDefault();
+      const [x,y]=xy(cursor??start);
+      cursor=id(clamp(x+step[0],0,W-1),clamp(y+step[1],0,H-1));
+      render();
+    }else if(event.key==="Enter"&&cursor!==null&&$("edit").value!=="inspect"){
+      event.preventDefault();editCell(cursor,$("edit").value);
+    }
+  });
+  canvas.addEventListener("blur",()=>{if(cursor!==null){cursor=null;render();}});
+}
+$("play").addEventListener("click",()=>{
+  if(timer){stop();return;}
+  const min=stage==="corridor"?1:0;
+  if(value>=limit()) value=min;
+  $("play").textContent="暂停";
+  render();
+  timer=setInterval(()=>{
+    const stride=stage==="search"&&limit()>180?2:1;
+    value=Math.min(value+stride,limit());
+    if(value>=limit()) stop();
+    render();
+  },stage==="corridor"?950:stage==="trajectory"?100:65);
+});
+$("step").addEventListener("click",()=>{stop();value=Math.min(value+1,limit());render();});
+$("rewind").addEventListener("click",()=>{stop();value=stage==="corridor"?1:0;render();});
+$("progress").addEventListener("input",event=>{stop();value=Number(event.target.value);render();});
+$("baseline").addEventListener("change",()=>recompute());
+$("weight").addEventListener("input",()=>recompute());
+$("speed").addEventListener("input",()=>recompute());
+$("restore").addEventListener("click",()=>{
+  start=id(...initialStart);goal=id(...initialGoal);walls=getWalls();drag=null;cursor=null;
+  $("weight").value=5;$("speed").value=.65;$("baseline").value="astar";$("edit").value="inspect";
+  recompute();setStage(stage);
+});
+document.querySelectorAll("[data-stage]").forEach(button=>button.addEventListener("click",()=>setStage(button.dataset.stage)));
+
+const flowCanvas=$("flow-map").getContext("2d");
+const flowButtons=[...document.querySelectorAll("[data-flow]")];
+const flowStarts=[0,16,52,76], flowEnd=flowStarts[3]+Math.round(N*DT*10);
+const flowCopy=[
+  ["感知障碍，估计运动方向","橙色障碍在感知时刻位于 (12, 10)。虚线和沿线小点表示预测，规划器还要考虑它偏离预测时可能到达的范围。"],
+  ["热力图 A* 找参考路","浅蓝格是已扩展位置，橙色越深代表热代价越高。搜索兼顾路长和热代价，深蓝线是找到的参考路。"],
+  ["按时间生成安全走廊","随着计划时刻推后，障碍的可达区变大。画面按层生成候选走廊，实心绿框是后端选用的一块。"],
+  ["求出曲线，再执行和更新","蓝点沿求得的曲线移动，橙点按示例预测运动。论文实际执行时，规划器还会用新的传感器观测继续求解。"],
+];
+let flowFrame=0, flowTimer=0;
+function flowStage(){
+  return flowStarts.reduce((active,begin,i)=>flowFrame>=begin?i:active,0);
+}
+function renderFlow(){
+  const chapter=flowStage(), frame=flowFrame-flowStarts[chapter];
+  flowButtons.forEach((button,i)=>button.setAttribute("aria-pressed",i===chapter));
+  $("flow-title").textContent=flowCopy[chapter][0];
+  $("flow-note").textContent=flowCopy[chapter][1]+(chapter===3&&!lab.trajectory?" 当前地图无可行曲线，可在第三部分恢复初始算例。":"");
+  $("flow-progress").max=flowEnd;$("flow-progress").value=flowFrame;
+  $("flow-readout").textContent="第 "+(chapter+1)+" 阶段";
+  $("flow-next").disabled=chapter===flowStarts.length-1;
+  if(chapter===0){
+    grid(flowCanvas,false);
+    stroke(flowCanvas,[obstacle,obstacleAt(N*DT,speed())],palette.blocked,3,[6,5]);
+    anchors(flowCanvas);
+    dot(flowCanvas,obstacleAt(N*DT*frame/(flowStarts[1]-1),speed()),palette.heat,"",6);
+  }else if(chapter===1){
+    const progress=frame/(flowStarts[2]-flowStarts[1]-1);
+    paintSearch(flowCanvas,lab.right,true,Math.round(progress*lab.right.events.length));
+  }else if(chapter===2){
+    const layer=Math.floor(frame*N/(flowStarts[3]-flowStarts[2]));
+    paintLocal(flowCanvas,layer,"corridor");
+  }else{
+    const t=frame/10;
+    paintLocal(flowCanvas,Math.min(N-1,Math.floor((t+EPS)/DT)),"trajectory",t);
+  }
+}
+function stopFlow(){
+  if(flowTimer) clearInterval(flowTimer);
+  flowTimer=0;
+  $("flow-play").textContent="播放算法流程";
+}
+$("flow-play").addEventListener("click",()=>{
+  if(flowTimer){stopFlow();return;}
+  if(flowFrame>=flowEnd) flowFrame=0;
+  $("flow-play").textContent="暂停流程";
+  renderFlow();
+  flowTimer=setInterval(()=>{
+    flowFrame++;
+    if(flowFrame>=flowEnd) stopFlow();
+    renderFlow();
+  },95);
+});
+$("flow-next").addEventListener("click",()=>{
+  stopFlow();flowFrame=flowStarts[Math.min(flowStage()+1,flowStarts.length-1)];renderFlow();
+});
+$("flow-progress").addEventListener("input",event=>{
+  stopFlow();flowFrame=Number(event.target.value);renderFlow();
+});
+flowButtons.forEach(button=>button.addEventListener("click",()=>{
+  stopFlow();flowFrame=flowStarts[Number(button.dataset.flow)];renderFlow();
+}));
+
+const compareCanvases=[$("compare-left-map"),$("compare-right-map")].map(canvas=>canvas.getContext("2d"));
+const compareButtons=[...document.querySelectorAll("[data-compare]")];
+const coefSet=Array.from({length:N*4},(_,i)=>{
+  const before=document.createElement("span"), after=document.createElement("span");
+  before.className=after.className="coef";
+  const label="第 "+(Math.floor(i/4)+1)+" 段 P"+i%4;
+  before.textContent=after.textContent=label;
+  after.title=label;
+  $("coeff-before").append(before);$("coeff-after").append(after);
+  return {node:after,label};
+});
+let compareMode="path", compareFrame=0, compareTimer=0;
+function compareEnd(){
+  if(compareMode==="path") return Math.max(lab.left.events.length,lab.right.events.length);
+  return compareMode==="space"?N-1:coefSet.length-1;
+}
+function paintBound(ctx,radius){
+  grid(ctx,false);
+  for(const i of cells) if(!walls.has(i)&&blockedAt(...xy(i),radius)) square(ctx,i,"#c75e3440",1);
+  area(ctx,radius,"#c75e3425",palette.blocked,false);
+  anchors(ctx);
+  return cells.filter(i=>!walls.has(i)&&!blockedAt(...xy(i),radius)).length;
+}
+function pathSummary(route,count){
+  return count<route.events.length?"已扩展 "+count+" 格"
+    :route.path.length?"路长 "+number(route.length)+" 格 · 累计热量 "+number(route.risk)+" · 已扩展 "+route.events.length+" 格"
+    :"无可达路径 · 已扩展 "+route.events.length+" 格";
+}
+function renderCompare(){
+  const showPath=compareMode==="path", showSpace=compareMode==="space", end=compareEnd();
+  compareFrame=Math.min(compareFrame,end);
+  $("compare-maps").hidden=!showPath&&!showSpace;
+  $("compare-coeff").hidden=showPath||showSpace;
+  $("compare-play").disabled=end===0;
+  $("compare-progress").max=end;$("compare-progress").value=compareFrame;
+  $("compare-label").textContent=showPath?"扩展步":showSpace?"时间层":"代入进度";
+  $("compare-readout").textContent=showSpace?(compareFrame+1)+" / "+N:compareFrame+" / "+end;
+  compareButtons.forEach(button=>button.setAttribute("aria-pressed",button.dataset.compare===compareMode));
+  if(showPath){
+    $("compare-left-title").textContent=$("baseline").value==="astar"?"普通 A* · 几何距离":"Dijkstra · 几何距离";
+    $("compare-right-title").textContent="热力图 A* · 距离与热代价";
+    [lab.left,lab.right].forEach((route,i)=>{
+      paintSearch(compareCanvases[i],route,i===1,compareFrame);
+      $(i===0?"compare-left-data":"compare-right-data").textContent=pathSummary(route,compareFrame);
+    });
+    $("compare-note").textContent="左图偏向更短，右图还给橙色热区加价。默认地图上，SANDO 的参考路稍长，但经过的高热区域更少。";
+  }else if(showSpace){
+    const layer=compareFrame+1, full=reach(N,speed()), partial=reach(layer,speed());
+    $("compare-left-title").textContent="统一膨胀 · 各层都按最远可达范围";
+    $("compare-right-title").textContent="分层膨胀 · 第 "+layer+" 层";
+    [full,partial].forEach((radius,i)=>{
+      const free=paintBound(compareCanvases[i],radius);
+      $(i===0?"compare-left-data":"compare-right-data").textContent="膨胀半宽 "+number(radius)+" 格 · 地图剩余可用 "+free+" 格";
+    });
+    $("compare-note").textContent="右图按这一段要飞多久来留空间，前几段能多留出一些可用格。到最后一段，两边预留的范围一样。";
+  }else{
+    let order=0;
+    coefSet.forEach(({node,label},i)=>{
+      const isFree=i===12, derived=!isFree&&order++<compareFrame;
+      node.className=isFree?"coef free":derived?"coef derived":"coef";
+      node.textContent=isFree?"保留 q":derived?"由 q 计算":label;
+    });
+    $("coeff-title").textContent=compareFrame===end?"消元后 · 每轴只求 1 个自由变量":"已代入 "+compareFrame+" 个系数";
+    $("compare-note").textContent="用端点和段间连续条件，把每轴 15 个系数写成 q 的函数。q 是第四段的第一个控制点。走廊的整数选择仍要求解。";
+  }
+}
+function stopCompare(){
+  if(compareTimer) clearInterval(compareTimer);
+  compareTimer=0;
+  $("compare-play").textContent="播放对照";
+}
+$("compare-play").addEventListener("click",()=>{
+  if(compareTimer){stopCompare();return;}
+  const end=compareEnd();
+  if(!end) return;
+  if(compareFrame>=end) compareFrame=0;
+  $("compare-play").textContent="暂停对照";
+  renderCompare();
+  compareTimer=setInterval(()=>{
+    compareFrame=Math.min(compareFrame+(compareMode==="path"&&end>100?2:1),end);
+    if(compareFrame>=end) stopCompare();
+    renderCompare();
+  },compareMode==="space"?850:compareMode==="coeff"?130:65);
+});
+$("compare-progress").addEventListener("input",event=>{
+  stopCompare();compareFrame=Number(event.target.value);renderCompare();
+});
+compareButtons.forEach(button=>button.addEventListener("click",()=>{
+  stopCompare();compareMode=button.dataset.compare;compareFrame=compareMode==="path"?compareEnd():0;renderCompare();
+}));
+
+
+const chapters=[...document.querySelectorAll("[data-chapter]")];
+const chapterLinks=[...document.querySelectorAll("[data-chapter-link]")];
+const activeChapter=()=>chapters.findIndex(panel=>!panel.hidden);
+function showChapter(){
+  const id=location.hash.slice(1);
+  const selected=chapters.findIndex(panel=>panel.id===id);
+  if(id&&selected<0&&activeChapter()>=0&&chapters.some(panel=>panel.hidden)) return;
+  const index=Math.max(0,selected);
+  stopFlow();stopCompare();stop();
+  chapters.forEach((panel,i)=>{panel.hidden=i!==index;});
+  chapterLinks.forEach((link,i)=>{
+    if(i===index) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  });
+  const previous=$("chapter-prev"), next=$("chapter-next");
+  previous.hidden=index===0;
+  next.hidden=index===chapters.length-1;
+  if(index>0) previous.textContent="上一页 · "+chapters[index-1].dataset.chapter;
+  if(index<chapters.length-1) next.textContent="下一页 · "+chapters[index+1].dataset.chapter;
+  if(index===0&&id==="sources") return;
+  window.scrollTo(0,0);
+}
+function moveChapter(direction){
+  const panel=chapters[activeChapter()+direction];
+  if(panel) location.hash=panel.id;
+}
+$("chapter-prev").addEventListener("click",()=>moveChapter(-1));
+$("chapter-next").addEventListener("click",()=>moveChapter(1));
+window.addEventListener("hashchange",showChapter);
+window.addEventListener("keydown",event=>{
+  if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||
+    event.target.closest?.("button,input,select,textarea,a,canvas,summary,[contenteditable]")) return;
+  if(event.key==="PageUp"||event.key==="PageDown"){
+    event.preventDefault();
+    moveChapter(event.key==="PageUp"?-1:1);
+  }
+});
+const fullScreenButton=$("full-screen");
+fullScreenButton.hidden=!document.fullscreenEnabled;
+fullScreenButton.addEventListener("click",async()=>{
+  try{
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch{
+    fullScreenButton.textContent="浏览器全屏请按 F11";
+  }
+});
+document.addEventListener("fullscreenchange",()=>{
+  fullScreenButton.textContent=document.fullscreenElement?"退出全屏":"全屏";
+});
+$("crossing").addEventListener("click",()=>{
+  stop();
+  value=Math.round(2*DT*10);
+  render();
+});
+recompute();
+setStage("trajectory");
+$("chapter-actions").hidden=false;
+showChapter();
+</script>
+</body>
+</html>
